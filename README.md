@@ -18,6 +18,7 @@ OSSLab-agent 是一套自架的**多人 AI agent 與 SSO 協同架構**。同事
 - **企業 Mail 是身分基礎**：Lark 現行免費方案提供可自訂的商務 Email；可用自有網域建立個人與部門／功能性信箱。這些企業帳號是 SSO 的身分依據，搭配 Authentik 才能把同一個登入脈絡延伸到自架服務；實際額度與功能依 Lark 方案為準。
 - **SSO 優先**：Lark → Authentik → Cloudflare Access／NetBird／維護服務，減少帳密散落與新人上手成本。
 - **只採訂閱制 agent runtime**：AI Agent Server 以 cc-connect 串接多個 Codex、Grok 等訂閱制 agent build；費用遠比純 API 計價可控，因此不採 OpenClaw 或 Hermes 這類需自行承擔 API 用量的架構。
+- **模型路由**：Magpie 可管理訂閱、API 與本地模型來源。已接入並啟用去敏的請求會依規則過濾個資與憑證。辦公任務可依設定使用替補模型；開發與審查可指定具名模型。
 - **個資不離地端**：送往訂閱制雲端模型的對話與 Odoo 資料，一律先經自建 privacy sidecar 可逆遮罩（session 級 placeholder），回覆與 tool result 在地端還原；雲端模型只看見遮罩後內容。已部署上線並通過驗收，作法見[〈06 · 隱私脫敏 gateway 架構〉](docs/field-notes/06-privacy-masking-gateway.md)。
 - **人先解鎖，agent 才接手**：專屬 agent 的 Chrome 使用對應同事的 Web 身分；本人先在 [OSSLab-agent 修改版 KasmVNC Chrome](docker/chrome/README.md) 解鎖 Vaultwarden，agent 才能在已解鎖的工作階段內協助操作，且永遠不取得主密碼。
 - **AI 是可控的虛擬助理**：依授權，agent 可直接操作 ERP、讀取與回覆 email、上架、查訪價格，或執行其他辦公室工作流；權限也能細緻限制為查詢、整理或草稿。寄信、付款、刪除、改權限與例外情況仍可要求人工確認或由真人接手。
@@ -37,6 +38,11 @@ Lark 群組／私訊／Mail／Base／Forms
 ```
 
 實際上，agent 可整理客服信箱詢價、依 Base 表單分派需求、比較報價、查詢 Base／Odoo 的庫存與客戶狀態，或在網站操作到需要人判斷的步驟再通知接手。完整情境見[〈多人 AI agent 應用〉的工作如何落地](docs/field-notes/01-ai-agent-applications.md#工作如何落地)。
+
+## 實際應用情境
+
+- **行銷案**：Multica 保存活動目標、素材與文案任務、落地頁及成效回顧。團隊可在 Lark 收到階段成果與待審草稿，並回到原工單查看。
+- **內部系統開發**：Multica 保存需求與驗收條件，讓施工、PR、獨立審查和驗收都能追溯到原工單。分析錯誤紀錄時，可對經 Magpie 送出的模型請求啟用去敏。
 
 ## 文件
 

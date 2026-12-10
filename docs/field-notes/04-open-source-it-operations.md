@@ -29,6 +29,8 @@ Authentik：統一身分驗證與 SSO 中心
 | **[cc-connect](https://github.com/chenhg5/cc-connect)** | 已設定串接 LarkSuite 的訊息閘道：接收 Lark 事件，依路由交給對應同事的 AI harness，再把結果、進度與需人工處理的狀態送回對話。cc-connect 負責訊息收發與路由，不是模型或 harness 本身。 |
 | **[Paseo](https://github.com/getpaseo/paseo)** | 開源的 Web／桌面工作台與 daemon，用來連接並操作開發機上已安裝、已設定的 AI harness。開發者可直接在工作台選擇專案與 agent，並行或持續處理較複雜的程式開發；Paseo 是操作介面，不提供模型或訂閱本身。 |
 | **[lark-cli](https://github.com/larksuite/cli)** | Lark 官方維護、為人員與 AI agent 設計的 CLI。agent 透過它以受控權限操作 Messenger、Docs、Base、Sheets、Mail、Tasks 等 Lark 工作面，再由 cc-connect 把任務與結果接回對的對話脈絡。 |
+| **Magpie** | 模型閘道，管理訂閱、API 與本地模型的路由，並依設定提供替補模型。經閘道且已啟用去敏的模型請求會依規則過濾個資與憑證。 |
+| **Multica** | 行銷與內部開發的專案協作平台，使用工單串接需求、派工、PR、審查及驗收，並透過 Lark 回報進度與待確認事項。 |
 | **[Odoo 18 Community Edition](https://github.com/odoo/odoo)** | **選配 ERP connector**。日常表單與流程可先由 Lark Base／Forms 承接；只有需要完整 ERP 控管時才接入 Odoo CE。現有客製以社群版加自有 addons 持續調整，AI 可協助高頻率改碼、測試與驗證，因此不把企業版授權當成改流程的必要前提。 |
 
 ### Lark 訊息入口與開發工作台各司其職
