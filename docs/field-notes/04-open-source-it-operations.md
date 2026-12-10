@@ -29,6 +29,8 @@ Authentik：統一身分驗證與 SSO 中心
 | **[cc-connect](https://github.com/chenhg5/cc-connect)** | 已設定串接 LarkSuite 的訊息閘道：接收 Lark 事件，依路由交給對應同事的 AI harness，再把結果、進度與需人工處理的狀態送回對話。cc-connect 負責訊息收發與路由，不是模型或 harness 本身。 |
 | **[Paseo](https://github.com/getpaseo/paseo)** | 開源的 Web／桌面工作台與 daemon，用來連接並操作開發機上已安裝、已設定的 AI harness。開發者可直接在工作台選擇專案與 agent，並行或持續處理較複雜的程式開發；Paseo 是操作介面，不提供模型或訂閱本身。 |
 | **[lark-cli](https://github.com/larksuite/cli)** | Lark 官方維護、為人員與 AI agent 設計的 CLI。agent 透過它以受控權限操作 Messenger、Docs、Base、Sheets、Mail、Tasks 等 Lark 工作面，再由 cc-connect 把任務與結果接回對的對話脈絡。 |
+| **Magpie** | 模型閘道，管理訂閱、API 與本地模型的路由，並依設定提供替補模型。經閘道且已啟用去敏的模型請求會依規則過濾個資與憑證。 |
+| **Multica** | 行銷與內部開發的專案協作平台，使用工單串接需求、派工、PR、審查及驗收，並透過 Lark 回報進度與待確認事項。 |
 | **[Odoo 18 Community Edition](https://github.com/odoo/odoo)** | **選配 ERP connector**。日常表單與流程可先由 Lark Base／Forms 承接；只有需要完整 ERP 控管時才接入 Odoo CE。現有客製以社群版加自有 addons 持續調整，AI 可協助高頻率改碼、測試與驗證，因此不把企業版授權當成改流程的必要前提。 |
 
 ### Lark 訊息入口與開發工作台各司其職
@@ -45,7 +47,7 @@ LarkSuite：訊息／任務 → cc-connect → 對應 AI harness → 結果／�
 
 | 範圍 | 元件 | 在整體中的位置 |
 | --- | --- | --- |
-| AI harness 與模型 | Codex、Grok 等 harness，搭配各自支援的訂閱制模型／帳號 | Harness 是執行與工具介面，模型及其登入／訂閱是另一層設定；目前以訂閱制方案為主，避免純 API 用量成本不可預期，不採 OpenClaw 或 Hermes 架構。 |
+| AI harness 與模型 | Codex、Claude Code、Gemini 等 harness，搭配 Magpie 閘道與地端模型節點 | Harness 是執行與工具介面，模型、訂閱額度與去敏政策由 Magpie 集中管理，避免純 API 用量失控或誤送個資。 |
 | 真實網站操作 | [OSSLab-agent 修改版 KasmVNC Chrome](../../docker/chrome/README.md)、CDP、Playwright | 以 Kasm Chrome 為 base 的修改版，含繁中輸入、CDP relay 與 Bitwarden policy。每位同事／agent 有自己的 profile，真人可接手同一個瀏覽器工作階段。 |
 | 密碼管理 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | 同事先在自己的 KasmVNC Chrome 解鎖 Vaultwarden，專屬 agent 才能在該 session 使用登入資料，永遠不取得主密碼；服務秘密另以受限 API／CLI helper 讀取。 |
 | 遠端維護 | [lejianwen/rustdesk-server](https://github.com/lejianwen/rustdesk-server) | 自架 RustDesk server／API，處理 IT 遠端維護與短期分享需求。 |
@@ -85,4 +87,4 @@ Agent 的一般對話能力與維運能力必須維持分離；維運操作只�
 
 同一個原則也適用於 agent：容器和 session 必須依 bot／工作流隔離；真人登入後的狀態不應被另一個 bot 共用；需要權限或人工判斷時，讓人接手，而不是把秘密硬寫進設定檔。這才是自架系統能長期運作的方式。
 
-回到系列首頁：[〈osslab-agent 的實際工作筆記〉](README.md)
+下一篇：[〈05 · LarkSuite 作為 AI agent channel 的三方 review〉](05-larksuite-as-ai-agent-channel-review.md) · 回到系列首頁：[〈osslab-agent 的實際工作筆記〉](README.md)

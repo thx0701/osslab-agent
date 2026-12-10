@@ -40,4 +40,4 @@ OpenAI 的 ChatGPT 桌面版把 Work／Codex 與 Computer Use 整合成可直接
 
 把工作入口、檔案操作、瀏覽器和一般 GUI 拆開後，團隊可以維持 Lark 中既有的協作與審核脈絡，同時讓 agent 使用最合適的本機工具。需要真人判斷時，任務回到 Lark 或可見的桌面工作階段接手。
 
-上一篇：[〈06 · 隱私脫敏 gateway 架構〉](06-privacy-masking-gateway.md)
+上一篇：[〈06 · 隱私脫敏 gateway 架構〉](06-privacy-masking-gateway.md) · 下一篇：[〈08 · Multica 與 Magpie：專案協作與模型閘道〉](08-multica-and-magpie-architecture.md)
