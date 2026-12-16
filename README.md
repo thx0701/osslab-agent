@@ -97,7 +97,7 @@ flowchart TB
 | [03 · 管理與治理](docs/field-notes/03-agent-governance.md) | 多人、多 agent 的分權、可見瀏覽器、Vaultwarden 與 Git 治理。 |
 | [04 · 自架平台與 IT 維護](docs/field-notes/04-open-source-it-operations.md) | 身分、VPN、Git、Agent Server、Termix 與選配 Odoo 的維運分工。 |
 | [05 · LarkSuite 作為 AI agent channel 的三方 review](docs/field-notes/05-larksuite-as-ai-agent-channel-review.md) | 早期方案評審定案紀錄（Free／Basic、SSO 主因與實作結論）。 |
-| [06 · 隱私脫敏 gateway 架構](docs/field-notes/06-privacy-masking-gateway.md) | 訂閱制雲端 agent 前的個資脫敏設計與已部署驗證的 as-built 架構。 |
+| [06 · 隱私脫敏 gateway 架構](docs/field-notes/06-privacy-masking-gateway.md) | 現行 Magpie 雙軌金鑰、L1/L2 去敏、地端直通架構與真實優缺點。 |
 | [07 · 桌面工作台、Office 與 Computer Use](docs/field-notes/07-desktop-workspaces-and-computer-use.md) | Lark、GenOffice、agent browser 與桌面 driver 的介面分層。 |
 | [08 · Multica 與 Magpie：專案協作與模型閘道](docs/field-notes/08-multica-and-magpie-architecture.md) | Multica 工單派工／異家審查，與 Magpie 雙軌路由及地端推論邊界。 |
 | [09 · LarkSuite × Authentik × Hermes Agent × Magpie](docs/field-notes/09-lark-authentik-iam-and-hermes-magpie.md) | Lark 帳號、Authentik SSO／IAM、OSSLab Hermes Hub 與共用 Magpie Key 整合。 |
