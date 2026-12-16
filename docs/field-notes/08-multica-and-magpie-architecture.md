@@ -40,4 +40,4 @@ Magpie 在所有 harness 與模型供應商之間擔任統一閘道，依呼叫�
 - **不代持網站主密碼**：需要登入外部網站時，仍由真人在可見的 KasmVNC Chrome／BrowseForge 解鎖 Vaultwarden。
 - **不取代人員授權**：Agent 可以提出修改、跑完測試、寫好草稿，但合併、付款、刪資料與對外寄信一律留給人確認。
 
-回到總覽：[〈OSSLab-agent 完整架構〉](../../README.md) · 章節目錄：[〈實際工作筆記〉](README.md)
+回到總覽：[〈OSSLab-agent 完整架構〉](../../README.md) · 下一篇：[〈09 · LarkSuite × Authentik × Hermes Agent × Magpie〉](09-lark-authentik-iam-and-hermes-magpie.md)

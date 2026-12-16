@@ -12,5 +12,6 @@
 | [06 · 隱私脫敏 gateway 架構](06-privacy-masking-gateway.md) | 訂閱制雲端 agent 之前，客戶對話、Odoo 與 email 的個資怎麼脫敏與還原？（**已部署上線並通過驗收**） |
 | [07 · 桌面工作台、Office 與 Computer Use](07-desktop-workspaces-and-computer-use.md) | Lark、GenOffice、agent browser 與 Computer Use 如何分工？ |
 | [08 · Multica 與 Magpie：專案協作與模型閘道](08-multica-and-magpie-architecture.md) | Multica 工單派工／異家審查，與 Magpie 雙軌路由及地端推論邊界怎麼設計？ |
+| [09 · LarkSuite × Authentik × Hermes Agent × Magpie](09-lark-authentik-iam-and-hermes-magpie.md) | LarkSuite 帳號、Authentik SSO／IAM、OSSLab Hermes Agent 與共用 Magpie Key 如何串接？ |
 
-前四篇說明入口、身分、治理與底座；第 05–06 篇記錄定案與脫敏落地；第 07–08 篇補上桌面操作層、Multica 專案協作與 Magpie 模型閘道。
+前四篇說明入口、身分、治理與底座；第 05–06 篇記錄定案與脫敏落地；第 07–09 篇補上桌面操作層、Multica／Magpie 架構，以及 Lark＋Authentik IAM 與 Hermes／Magpie 的整合。

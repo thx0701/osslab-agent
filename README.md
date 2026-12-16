@@ -10,9 +10,9 @@ OSSLab-agent 不是再做一個聊天網站，而是把 **Lark Suite**（日常�
 
 ```mermaid
 flowchart TB
-    subgraph S1["1. 人員入口與企業身分層"]
-        Lark["Lark Suite（IM / Mail / Docs / Base / Forms）"]
-        SSO["Authentik OIDC · Cloudflare Access · NetBird"]
+    subgraph S1["1. 人員入口與企業身分層 (IAM / SSO)"]
+        Lark["Lark Suite（企業帳號 · IM / Mail / Docs / Base / Forms）"]
+        SSO["Authentik（OIDC / IAM 群組）· CF Access · NetBird"]
     end
 
     subgraph S2["2. 專案協作與派工層"]
@@ -21,12 +21,12 @@ flowchart TB
 
     subgraph S3["3. 模型閘道與隱私去敏層（Magpie）"]
         MagpieRaw["開發主線：Magpie 直通（具名模型 / 受控群組）"]
-        MagpieRedact["辦公與客服線：Magpie 可逆去敏（台灣個資 + 客戶詞表）"]
+        MagpieRedact["辦公／Hermes Hub 線：共用去敏 Key + 個人週期 Key"]
         LocalLLM["地端推論節點（如雙 DGX Spark / GB10 · 不出內網）"]
     end
 
     subgraph S4["4. 執行 Runtime 與可控操作面"]
-        Bridge["訊息與工作台：cc-connect · lark-cli · Paseo · Hermes Desktop"]
+        Bridge["訊息與工作台：cc-connect · lark-cli · Paseo · OSSLab Hermes Hub/Desktop"]
         Harness["多 Agent Harness（Codex / Claude Code / Gemini / OMP / DSH）"]
         Browser["可見瀏覽器：KasmVNC Chrome / BrowseForge（本人解鎖 Vaultwarden）"]
         Ops["受限工具：Termix（非互動 SSH）· RustDesk · GenOffice"]
@@ -39,6 +39,7 @@ flowchart TB
 
     Lark -->|"日常交辦 / 讀信 / 查表"| Bridge
     Lark <-->|"開單 / 階段通知 / 卡單催促"| Multica
+    SSO -.->|"OIDC / PKCE 與群組授權"| Bridge
     SSO -.->|"統一帳號與存取保護"| Ops
     Bridge --> Harness
     Multica -->|"派工 / PR 審查"| Harness
@@ -61,10 +62,10 @@ flowchart TB
 
 | 範圍 | 核心元件 | 負責什麼 | 明確邊界（不碰什麼） |
 | --- | --- | --- | --- |
-| **1. 入口與身分** | Lark Suite、Authentik、Cloudflare Access、NetBird | 團隊唯一對話／信箱／表單入口，以及 OIDC 單一登入與內外網保護 | 不把帳號密碼分散給各 bot；登入權限不等於 agent 操作權限 |
+| **1. 入口與身分** | Lark Suite、Authentik、Cloudflare Access、NetBird | 團隊唯一對話／信箱／表單入口，以及 OIDC／IAM 群組授權與內外網保護 | 不把帳號密碼分散給各 bot；登入權限不等於 agent 操作權限 |
 | **2. 專案與派工** | [Multica](https://github.com/multica-ai/multica) | 保存行銷與開發需求、Issue 拆解、跨 Agent 派工、異家審查與驗收紀錄 | 不取代日常 IM；不繞過人類負責人的合併與對外承諾授權 |
-| **3. 模型與去敏** | Magpie、地端推論節點 | 集中管理訂閱／API／地端模型路由、預算控管，與辦公／客服線雙向可逆去敏 | 雲端模型永遠不見真值；高風險審查與收尾不使用浮動替補群組 |
-| **4. 執行與工具** | `cc-connect`、`lark-cli`、Paseo、Hermes Desktop、KasmVNC Chrome、BrowseForge、Termix、GenOffice | 依授權執行讀寫、網站操作、文件編輯、非互動維運與隔離測試 | Agent 永不取得 Vaultwarden 主密碼與主機 SSH 私鑰；付款與寄信交回人 |
+| **3. 模型與去敏** | Magpie、地端推論節點 | 集中管理訂閱／API／地端模型路由、共用公司去敏 Key／個人額度 Key | 雲端模型永遠不見真值；員工桌面端不直接持有上游 LLM 密鑰 |
+| **4. 執行與工具** | `cc-connect`、`lark-cli`、Paseo、OSSLab Hermes Desktop／Hub、KasmVNC Chrome、BrowseForge、Termix、GenOffice | 依授權執行讀寫、公司／私人模式隔離、網站操作、受限維運與測試 | Agent 永不取得 Vaultwarden 主密碼與主機 SSH 私鑰；付款與寄信交回人 |
 | **5. 版控與底座** | Forgejo、Odoo 18 CE（選配）、開發／GPU 節點 | 記錄程式與 Agent 權限設定、PR／Tag 回滾點、ERP 與地端算力支撐 | 公開 repo 不收錄環境密鑰、瀏覽器 profile、資料庫或內部網段設定 |
 
 ---
@@ -99,6 +100,7 @@ flowchart TB
 | [06 · 隱私脫敏 gateway 架構](docs/field-notes/06-privacy-masking-gateway.md) | 訂閱制雲端 agent 前的個資脫敏設計與已部署驗證的 as-built 架構。 |
 | [07 · 桌面工作台、Office 與 Computer Use](docs/field-notes/07-desktop-workspaces-and-computer-use.md) | Lark、GenOffice、agent browser 與桌面 driver 的介面分層。 |
 | [08 · Multica 與 Magpie：專案協作與模型閘道](docs/field-notes/08-multica-and-magpie-architecture.md) | Multica 工單派工／異家審查，與 Magpie 雙軌路由及地端推論邊界。 |
+| [09 · LarkSuite × Authentik × Hermes Agent × Magpie](docs/field-notes/09-lark-authentik-iam-and-hermes-magpie.md) | Lark 帳號、Authentik SSO／IAM、OSSLab Hermes Hub 與共用 Magpie Key 整合。 |
 
 ### 公開元件與部署文件
 

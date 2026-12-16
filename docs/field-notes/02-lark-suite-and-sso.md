@@ -35,16 +35,17 @@ Lark 企業帳號也是人員身分的起點——**不是附屬福利**。Authe
 
 ```text
 同事的 Lark 企業帳號
-        ↓ OIDC
+        ↓ OIDC / IAM 群組授權
 Authentik 身分與 SSO 中心
    ├── Cloudflare Access：受保護公開 Web 服務的外層 SSO
+   ├── OSSLab Hermes Agent（中央 Hub）：本體 OIDC（PKCE）＋ 共用／個人 Magpie 模型金鑰
    ├── NetBird：VPN 與內網存取
    ├── RustDesk：IT 遠端維護
    ├── Termix：SSH／遠端桌面維護
    └── 其他核准納入的自架服務
 ```
 
-這裡的「順暢」不是放寬權限：Cloudflare Access 只保護指定公開服務，NetBird 讓內網存取走 SSO，RustDesk 與 Termix 收斂維護登入；每個服務仍保有自己的角色、群組、可見資產與稽核規則。能登入，不代表能管理全部。
+這裡的「順暢」不是放寬權限：Cloudflare Access 只保護指定公開服務，NetBird 讓內網存取走 SSO，RustDesk 與 Termix 收斂維護登入，而 OSSLab Hermes Agent 透過本體 OIDC 與群組授權把人員身分直接連到共用 Magpie 模型服務（完整架構見 [09 · LarkSuite × Authentik × Hermes Agent × Magpie](09-lark-authentik-iam-and-hermes-magpie.md)）。每個服務仍保有自己的角色、群組、可見資產與稽核規則。能登入，不代表能管理全部。
 
 Lark 的產品能力與 Open Platform 以[官方產品頁](https://www.larksuite.com/index)及[開發文件](https://open.larksuite.com/document/)為準。
 
