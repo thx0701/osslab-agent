@@ -1,43 +1,96 @@
-# 07 · 桌面工作台、Office 與 Computer Use：把操作放回正確層
+# 07 · 桌面工作台、DSH Desktop、CUA 與支援 OS 範圍
 
-桌面工作不是一種工具能包辦的工作。團隊任務、Office 檔案、已登入網站與一般桌面應用程式，各自有不同的操作入口。OSSLab-agent 仍以 Lark Suite 作為團隊協作與交辦入口；桌面軟體補上文件編輯、瀏覽器操作與圖形介面操作，不另建一個團隊聊天入口。本篇是角色與介面的架構示意，不是逐項部署清單；GenOffice、ego lite、ChatGPT 桌面版與 Cua 是依公開資料整理的代表工具。
+桌面工作不是單一工具能包辦的。團隊任務、本機 Office 檔案、已登入網站與原生 GUI 應用程式，各有最適合的操作面。OSSLab-agent 仍以 **Lark Suite** 與 **Multica** 作為團隊交辦與專案追蹤入口；本機桌面層則演進為 **OSSLab Hermes Desktop** 與 **OSSLab DSH Desktop**（基於最新 `anywhere-labs/dsh-desktop` `v2.0.29-next`／DSH `0.3.0-rc.3` 底座）搭配獨立 **GenOffice**、可控瀏覽器與開源 Computer Use（CUA）。
 
-## 桌面軟體的分層
+---
 
-```text
-團隊工作：Lark 桌面版／Web → cc-connect + lark-cli + 專屬 agent／harness
-                                      ├── GenOffice CLI／Skill／MCP → Office 本機檔案
-                                      ├── ego-browser → ego lite 的 agent Space
-                                      └── Cua Driver 等桌面 driver → 原生應用程式
+## 1. 桌面工作面的分層角色
 
-個人桌面工作：ChatGPT 桌面版 Work／Codex + Computer Use → 核准的應用程式
+```mermaid
+flowchart TB
+    Entry["Lark Suite / Multica（團隊入口與派工）"]
+    subgraph Desk["本機桌面層（經 Lark + Authentik SSO 與 Magpie 共用金鑰）"]
+        DSH["OSSLab DSH Desktop（DSH 0.3.0-rc.3 · 原生背景 CUA + 離線語音）"]
+        Hermes["OSSLab Hermes Desktop（公司／私人雙模式 + 多機對接）"]
+        GenOffice["GenOffice（繁體中文所見即所得 Word / Excel / PPT / PDF）"]
+        Browser["KasmVNC Chrome / Ego Lite / BrowseForge（可見瀏覽器 + Vaultwarden）"]
+    end
+
+    Entry --> DSH
+    Entry --> Hermes
+    DSH -->|"一鍵建檔開啟編輯"| GenOffice
+    DSH -->|"Level 4→1 背景 UIA / AX 操作"| NativeApps["本機桌面 App（不搶前景與鼠標）"]
+    Hermes --> Browser
+    Hermes -->|"cua-driver / agent-desktop"| NativeApps
 ```
 
-| 工作面 | 代表工具 | 在架構中的角色與授權範圍 |
+| 工作面 | 代表工具 | 角色與邊界 |
 | --- | --- | --- |
-| 團隊協作與人員入口 | [Lark Suite 桌面版](https://www.larksuite.com/download)／Web | 非開源的商用協作產品；群組、私訊、Mail、Docs、Base、表單與審核仍是團隊任務的共同脈絡。人員用 Lark 交辦、看進度、確認草稿與接手。 |
-| Office 與本機文件 | [GenOffice](https://github.com/genspark-ai/genoffice/blob/main/docs/i18n/README.zh-TW.md) | 開源桌面辦公套件，repo 採 Apache-2.0（`ee/` 企業模組另有授權說明），支援原生 `.docx`、`.xlsx`、`.pptx`，也涵蓋 PDF、Markdown 與 HTML。檔案編輯與轉換在本機完成；內建 `genoffice` CLI、agent skill 與 MCP，讓 agent 以文件層級操作，而不必模擬滑鼠逐格編輯。AI 請求則送往使用者設定的服務商。 |
-| 網站與登入態 | [ego lite](https://github.com/citrolabs/ego-lite) | 面向人員與 agent 共用的瀏覽器。agent 透過 `ego-browser` skill 在獨立 Space 執行網站任務，人員可繼續使用自己的分頁。GitHub repo 內容採 MIT 授權；README 說明瀏覽器應用程式另行下載，兩者的散佈與授權範圍應分開看。它負責瀏覽器，不是完整的跨應用程式桌面控制層。 |
-| 跨應用程式 GUI | [ChatGPT 桌面版 Work／Codex + Computer Use](https://learn.chatgpt.com/docs/computer-use) | OpenAI 專有桌面產品提供整合好的 Computer Use 工作流，可在支援地區的 macOS／Windows 操作使用者核准的應用程式；需要作業系統畫面與輔助使用權限，敏感動作可要求人確認。它適合沒有 CLI、MCP 或應用程式 API 可用的 GUI 工作。 |
-| 可自行組裝的桌面操作層 | [Cua Driver（trycua/cua）](https://github.com/trycua/cua) | Cua Driver 核心採 MIT 授權，可透過 MCP／CLI 接入不同 agent harness，在 macOS、Windows 與 Linux 操作原生應用程式。Cua 專案也提供隔離桌面與 Sandbox 元件；代管 Fleets 是另外的雲端服務。選用擴充元件時仍須另核對其授權。 |
+| **團隊協作入口** | [Lark Suite](https://www.larksuite.com/download)、[Multica](https://github.com/multica-ai/multica) | 交辦、進度、審批與專案派工留在團隊共用脈絡，不另造第二套聊天中心。 |
+| **最新桌面 Harness 宿主** | [anywhere-labs/dsh-desktop](https://github.com/anywhere-labs/dsh-desktop)（DSH `0.3.0-rc.3`） | 整合插件生態、原生雙平台背景 CUA、離線語音與多 Harness 委派；OSSLab 版拔除外部遙測與閉源橋接，接入 Lark SSO 與 Magpie 去敏。 |
+| **Office 與 PDF 編輯** | [GenOffice](https://github.com/genspark-ai/genoffice/blob/main/docs/i18n/README.zh-TW.md) | 支援原生 `.docx`、`.xlsx`、`.pptx` 與 PDF；DSH Desktop 建檔後可直接銜接獨立公司版 GenOffice 做所見即所得編輯。 |
+| **網站與登入態** | [ego lite](https://github.com/citrolabs/ego-lite)、KasmVNC Chrome、BrowseForge | 網站登入與操作集中在隔離瀏覽器與真人解鎖的 Vaultwarden 會話中。 |
+| **跨應用通用 CUA 備援** | [Cua Driver（trycua/cua）](https://github.com/trycua/cua) | MIT 授權的跨平台桌面 driver 與 Sandbox 元件，供非 DSH 原生環境備援使用。 |
 
-## 模型、Harness 與 Computer Use 不是同一層
+---
 
-Computer Use 是 agent 操作電腦的一種能力，不等於特定模型或單一桌面程式。模型理解任務並提出下一步；harness 維持任務上下文、工具、執行狀態與回報；桌面 driver 提供畫面觀察和輸入操作，執行環境負責帳號、檔案與權限邊界。
+## 2. 最新 DSH Desktop（DSH `0.3.0-rc.3`）核心新特性
 
-OpenAI 的 ChatGPT 桌面版把 Work／Codex 與 Computer Use 整合成可直接使用的專有工作台。若要自行建構，OpenAI [Computer Use API 文件](https://developers.openai.com/api/docs/guides/tools-computer-use)說明由應用程式提供執行環境、執行模型要求的動作並回傳畫面；官方也公開了採 MIT 授權的 [Computer Use 範例程式](https://github.com/openai/openai-cua-sample-app)。這個範例展示 API 整合與執行迴圈，不是 ChatGPT 桌面應用程式或 GPT 模型的原始碼，也不提供正式桌面產品的作業系統隔離與動作審核機制。
+### 1) Windows／macOS「背景優先、不佔用前台」原生 CUA
 
-若目標是開源、可接既有 agent 的跨應用程式桌面操作面，Cua Driver 比 `ego lite` 更接近；若目標是 OpenAI 提供的成品工作台，則使用 ChatGPT 桌面版的 Computer Use。兩條路徑都需要 harness 明確限制可操作的應用程式和動作，將購買、送出、刪除、改權限等高影響步驟留給人確認，並在任務結束後核對實際結果。
+過去桌面自動化常直接移動系統滑鼠與搶前景視窗，導致操作期間人無法同時使用電腦。最新 DSH `0.3.0-rc.3` 內建的原生 CUA 改採 **Level 4 → Level 1 漸進策略**：
 
-## 依任務選操作面
+- **背景 API 優先（不搶焦點與游標）**：
+  - **Windows（`dsh-cua-windows.exe`，.NET 10 UIA）**：優先透過 Windows UI Automation（UIA）樹、背景 `invoke` 與背景視窗訊息操作目標應用程式，**不用把視窗拉到最前面、也不佔用前台滑鼠與鍵盤**；只有在軟體完全不支援背景 UIA 時，才透過顯式開關申請 `useSystemInput`。
+  - **macOS（`dsh-cua-macos`，Swift 原生 App）**：優先透過 macOS Accessibility（AX）樹進行背景讀取與操作，並內建系統授權引導。
+- **真人防搶與省 token 機制**：
+  - **`inputGap` 自動讓路**：偵測到使用者正在移動滑鼠或打字時自動暫讓。
+  - **PTC 持久物件操作（`cua_run_code`）**：每個 Agent 配獨立 Node REPL 與持久 `CuaApp`／`CuaWindow` 物件，不必每一步都重新來回呼叫模型；支援 `showDiff: true` 增量樹輸出，並在取消或異常時自動釋放按住的按鍵（`heldInputState`）。
+- **視覺監看與逐 App 授權**：
+  - **`dsh-app-cast`**：透過 Electron `shared-texture`（Windows WGC＋NT Handle／macOS ScreenCaptureKit＋IOSurface）在桌面開出**即時浮動預覽窗**，不吃模型 token 就能監看背景視窗正在做什麼。
+  - **`dsh-cua-animations`**：以 Windows D3D12／macOS Metal 繪製點擊穿透藍框與虛擬游標動畫；搭配逐 App 授權（「僅本次會話」或「記住選擇」），可隨時撤銷。
+
+### 2) OSSLab 公司版近期整合特性（v1.5）
+
+- **全介面繁體中文預設＋獨立 GenOffice 銜接**：全介面預設台灣繁體中文，在側欄或工作區一鍵建立 Office／PDF 文件後直接開啟獨立公司版 GenOffice 編輯（已移除早期外掛型 Office 套件，避免預覽與編輯互搶）。
+- **常駐離線語音輸入**：內建本機 `sherpa-onnx` SenseVoice 辨識並常駐顯示於輸入列，語音不上傳雲端 ASR。
+- **企業帳號與雙引擎稽核**：透過 LarkSuite → Authentik PKCE 登入與公司共用 Magpie 去敏金鑰路由模型，僅將公司模式會話納管進集中稽核，並保留本機雙引擎生圖能力。
+
+---
+
+## 3. AI Harness 分析特性：模型層、多 Harness 委派與取捨
+
+從實碼架構對比來看，桌面端不只是「聊天殼」，真正決定能力上限與可維護性的是 **Harness 分層設計**：
+
+| 分析面向 | 最新 DSH Desktop（DSH `0.3.0-rc.3`）設計 | 與傳統單體桌面助手的關鍵差異 |
+| --- | --- | --- |
+| **模型層 vs Harness 層** | **兩層拆開**：模型層透過 Magpie 統一呼叫 Gemini／DeepSeek／GPT 系列驅動 CUA；Harness 層透過內建 `subagent-oar` 委派本機 `codex`、`claude`、`antigravity` 等獨立 CLI Harness | 傳統助手多把單一 agent loop 寫死在主程式，難以把需要長程寫碼／除錯的工作原封交給專業 CLI Harness 執行（註：現行 OAR 子代理屬 one-shot 單次委派回傳最終文字，完整歷程留於各 Harness 原生紀錄） |
+| **CUA 工具模型** | **PTC 持久 REPL（`cua_run_code`）＋增量樹＋背景 UIA/AX** | 傳統方案多註冊 15+ 單發原子點擊 MCP 工具或下載外部閉源 CDN helper，每步都要來回一輪推論、容易搶前景且缺原生即時紋理預覽 |
+| **工具上下文膨脹控制** | 採插件化按 profile 掛載，支援進階工具集分層控制 | 當同時掛載瀏覽器、CUA、Office、ERP 等數十個工具時，若全部預載會拉高首輪延遲與誤選率；導入「依任務／Skill 動態解鎖（Progressive Tool Disclosure）」與「執行前護欄（Pre-Execute Guard）」是控制穩定度的關鍵 |
+| **企業可控性** | 自架 Authentik／Lark SSO、Magpie L1/L2 去敏、集中稽核與開源本地組件 | 商業開箱產品常將帳號、ASR 語音、配額與遠端分享綁在外部閉源雲端，無法滿足企業個資去敏與撤權需求 |
+
+---
+
+## 4. 支援 OS 範圍（上游原生能力 vs OSSLab 目前發布範圍）
+
+| 作業系統／架構 | 上游 DSH Desktop 支援 | 原生背景 CUA 與視覺預覽支援 | OSSLab 企業版目前現況 |
+| --- | --- | --- | --- |
+| **macOS Apple Silicon（arm64）** | ✅ 支援（macOS Universal） | ✅ **macOS 14+**（Swift `dsh-cua-macos` + ScreenCaptureKit / Metal） | ✅ **已正式發布**（OSSLab DSH Desktop v1.5 與 GenOffice v1.0 主力平台） |
+| **macOS Intel（x64）** | ✅ 支援（macOS Universal） | ✅ **macOS 14+**（同上） | ⚠️ 尚未獨立發布 OSSLab DSH 企業包（可由上游流程建置） |
+| **Windows x64** | ✅ 支援（NSIS 安裝檔／Portable） | ✅ **Windows 11 x64**（.NET 10 UIA 背景優先操作 + WGC / D3D12） | 🔧 已有 Windows DSH Web 一鍵部署腳本；Windows 版 OSSLab DSH Desktop 封裝依需求跟進驗證中（另 Hermes Desktop 具 Windows 分支） |
+| **Linux（x64 / arm64）** | ✅ 支援（deb / AppImage / tar.gz；僅相容視窗模式、無應用內自動更新） | ❌ **未提供 DSH 原生 `dsh-cua` 執行器** | 🔧 Linux 桌面／瀏覽器自動化由 KasmVNC Chrome、BrowseForge 或 `cua-driver` 承接 |
+
+> **註**：Windows 與 macOS 原生背景 CUA 各自依賴平台原生 UI 框架（.NET 10 UIA／WGC vs Swift AX／ScreenCaptureKit），兩平台實作不可混用；Linux 目前僅作為 DSH 宿主與開發環境，不提供上述原生背景 CUA 套件。
+
+---
+
+## 5. 依任務選擇操作面
 
 | 任務 | 優先入口 | 原因 |
 | --- | --- | --- |
-| 查詢、建立或編輯 Office 檔案 | GenOffice CLI／Skill／MCP | 能直接讀寫文件結構、公式與投影片內容，操作結果也較容易檢視。 |
-| 操作登入中的網站 | 經核准的 browser skill／browser 工具 | 網站元素和登入工作階段比全桌面截圖更直接；操作範圍也可限制在瀏覽器。 |
-| 處理只能透過 GUI 使用的桌面程式 | Computer Use 與桌面 driver | 以畫面或無障礙樹理解目前狀態，完成後重新觀察以確認結果。 |
-| 對外送出或影響資料的操作 | 先準備草稿，交由人確認 | 模型能操作介面不代表它有權完成不可逆或對外承諾。 |
-
-把工作入口、檔案操作、瀏覽器和一般 GUI 拆開後，團隊可以維持 Lark 中既有的協作與審核脈絡，同時讓 agent 使用最合適的本機工具。需要真人判斷時，任務回到 Lark 或可見的桌面工作階段接手。
+| 需要邊讓員工用電腦、邊讓 AI 背景操作桌面 App | **DSH Desktop 原生 CUA（Win 11 / macOS 14+）** | Level 4→1 背景 UIA／AX 優先，不搶前景焦點與滑鼠，可開 `app-cast` 浮窗旁觀 |
+| 查詢、建立或所見即所得編輯 Office／PDF | **GenOffice**（或 CLI／MCP 產檔） | 結構與版面精準，不必用滑鼠模擬點擊排版 |
+| 操作已登入網站（電商／ERP／後台） | **KasmVNC Chrome / Ego Lite / BrowseForge** | 沿用真人解鎖的 Vaultwarden 與瀏覽器隔離，安全性與穩定度高於全桌面截圖 |
+| 對外送出、付款、刪資料或權限異動 | **回到 Lark／真人確認接手** | 模型具備介面操作能力，不代表有權代為完成不可逆承諾 |
 
 上一篇：[〈06 · 隱私脫敏 gateway 架構〉](06-privacy-masking-gateway.md) · 下一篇：[〈08 · Multica 與 Magpie：專案協作與模型閘道〉](08-multica-and-magpie-architecture.md)
